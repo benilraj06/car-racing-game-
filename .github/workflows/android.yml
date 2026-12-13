@@ -1,0 +1,50 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk out/TurboRush-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk out/TurboRush.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TurboRush-apk
+          path: out/*.apk
+
+      - name: Publish "latest" release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/TurboRush.apk \
+            --title "Turbo Rush (latest build)" \
+            --notes "Automatic build of ${GITHUB_SHA::7}. Download TurboRush.apk on your Android phone and install it (allow installs from unknown sources)." \
+            --target "$GITHUB_SHA"

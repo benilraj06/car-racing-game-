@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- road -->
+    <path android:fillColor="#FF2B2B38" android:pathData="M44,30 L64,30 L80,80 L28,80 Z" />
+    <path android:fillColor="#FFFFD23F" android:pathData="M53,36 L55,36 L56,46 L52,46 Z" />
+    <path android:fillColor="#FFFFD23F" android:pathData="M52,52 L56,52 L57,62 L51,62 Z" />
+    <!-- car body -->
+    <path android:fillColor="#FFFF3B5C" android:pathData="M34,62 L40,52 Q42,49 46,49 L62,49 Q66,49 68,52 L74,62 L76,62 Q78,62 78,64 L78,72 Q78,74 76,74 L32,74 Q30,74 30,72 L30,64 Q30,62 32,62 Z" />
+    <path android:fillColor="#FF7FD8FF" android:pathData="M41,61 L45,53 L63,53 L67,61 Z" />
+    <path android:fillColor="#FFFFF4B0" android:pathData="M33,65 L39,65 L39,68 L33,68 Z" />
+    <path android:fillColor="#FFFFF4B0" android:pathData="M69,65 L75,65 L75,68 L69,68 Z" />
+    <path android:fillColor="#FF111111" android:pathData="M33,74 L41,74 L41,79 L33,79 Z" />
+    <path android:fillColor="#FF111111" android:pathData="M67,74 L75,74 L75,79 L67,79 Z" />
+</vector>
