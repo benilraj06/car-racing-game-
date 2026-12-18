@@ -25,6 +25,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 import kotlin.math.atan2
+import kotlin.math.sqrt
 
 /**
  * Hosts the WebGL racing game (assets/game) in a fullscreen WebView and feeds it
@@ -100,7 +101,7 @@ class MainActivity : Activity(), SensorEventListener {
         super.onResume()
         hideSystemUi()
         webView.onResume()
-        tiltSensor?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        tiltSensor?.let { sensorManager.registerListener(this, it, 10_000) } // 100 Hz for low-latency steering
     }
 
     override fun onPause() {
@@ -165,12 +166,16 @@ class MainActivity : Activity(), SensorEventListener {
             Surface.ROTATION_270 -> { sx = ay; sy = -ax }
             else -> { sx = ax; sy = ay }
         }
-        val k = if (usingRawAccelerometer) 0.2f else 1f
+        val sz = event.values[2]
+        val k = if (usingRawAccelerometer) 0.25f else 0.6f
         grav[0] += (sx - grav[0]) * k
         grav[1] += (sy - grav[1]) * k
-        // Angle of gravity inside the screen plane: works like a steering wheel whether
-        // the phone is held upright or tilted back. Clockwise rotation => positive.
-        tiltAngle = -atan2(grav[0], grav[1])
+        grav[2] += (sz - grav[2]) * k
+        // Roll angle of the screen's horizontal axis relative to the ground. Unlike the
+        // in-plane gravity angle it stays stable whether the phone is held upright, tilted
+        // back or almost flat. Clockwise rotation (steer right) => positive.
+        val rest = sqrt(grav[1] * grav[1] + grav[2] * grav[2])
+        tiltAngle = -atan2(grav[0], rest)
         hasTilt = true
     }
 

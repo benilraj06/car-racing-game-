@@ -34,6 +34,11 @@
     <div class="pad left">
       <div class="btn steer buttons-only" data-ctl="left"><svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" /></svg></div>
       <div class="btn steer buttons-only" data-ctl="right"><svg viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" /></svg></div>
+      <div class="drag-zone drag-only" data-zone="drag">
+        <div class="drag-rail"></div>
+        <div class="drag-hint">◀ SLIDE TO STEER ▶</div>
+        <div class="drag-knob" id="drag-knob"></div>
+      </div>
       <div class="btn brake tilt-only" data-ctl="brake">BRAKE</div>
       <div class="tilt-wheel tilt-only" id="tilt-wheel">
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" /><circle cx="50" cy="50" r="9" class="hub" /><path d="M50 41 V10 M41 52 L12 62 M59 52 L88 62" /></svg>
@@ -47,7 +52,7 @@
     </div>
     <div class="pad right">
       <div class="btn nitro" data-ctl="nitro">NITRO</div>
-      <div class="btn brake buttons-only" data-ctl="brake">BRAKE</div>
+      <div class="btn brake no-tilt" data-ctl="brake">BRAKE</div>
       <div class="btn gas" data-ctl="gas">GAS</div>
     </div>
   </div>
@@ -89,7 +94,7 @@
         <div class="opt"><label>Steering</label><div class="seg" id="set-ctl"></div></div>
         <div class="opt"><label>Tilt sensitivity</label><input type="range" id="set-sens" min="0" max="1" step="0.05"></div>
         <div class="opt"><label>Invert tilt</label><div class="seg" id="set-invert"></div></div>
-        <div class="opt"><label>Auto-accelerate (tilt)</label><div class="seg" id="set-autogas"></div></div>
+        <div class="opt"><label>Auto-accelerate</label><div class="seg" id="set-autogas"></div></div>
         <div class="opt"><label>Tilt test</label>
           <div class="tilt-test"><div class="tilt-bar"><i id="tilt-dot"></i></div><button class="small" id="btn-calibrate">Calibrate</button></div>
         </div>

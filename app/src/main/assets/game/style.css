@@ -120,7 +120,8 @@ table.results { width: 100%; border-collapse: collapse; font-size: clamp(12px, 2
   transition: transform .06s, background .1s; font-size: clamp(11px, 2.5vh, 15px); text-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 .btn.down { transform: scale(.93); background: rgba(255, 255, 255, .3); }
 .btn svg { width: 50%; height: 50%; fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.btn.steer { width: clamp(78px, 22vh, 120px); height: clamp(78px, 22vh, 120px); border-radius: 50%; }
+.btn.steer { width: clamp(92px, 27vh, 140px); height: clamp(92px, 30vh, 150px); border-radius: 26px; }
+.pad.left { gap: 6px; }
 .btn.gas { width: clamp(84px, 22vh, 118px); height: clamp(110px, 32vh, 170px); background: rgba(61, 255, 138, .18); border-color: rgba(61, 255, 138, .6); }
 .btn.gas.down { background: rgba(61, 255, 138, .45); }
 .btn.brake { width: clamp(76px, 20vh, 104px); height: clamp(76px, 20vh, 104px); background: rgba(255, 60, 80, .18); border-color: rgba(255, 60, 80, .6); }
@@ -132,8 +133,22 @@ table.results { width: 100%; border-collapse: collapse; font-size: clamp(12px, 2
 .tilt-wheel { width: clamp(64px, 18vh, 96px); height: clamp(64px, 18vh, 96px); opacity: .85; align-self: flex-end; }
 .tilt-wheel svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
 .tilt-wheel .hub { fill: #fff; }
-body.mode-buttons .tilt-only { display: none; }
-body.mode-tilt .buttons-only { display: none; }
+body:not(.mode-tilt) .tilt-only { display: none !important; }
+body:not(.mode-buttons) .buttons-only { display: none !important; }
+body:not(.mode-drag) .drag-only { display: none !important; }
+body.mode-tilt .no-tilt { display: none !important; }
+
+/* analog drag steering pad: the whole lower-left area is touchable */
+.drag-zone { position: relative; width: clamp(220px, 42vw, 420px); height: clamp(130px, 40vh, 240px); border-radius: 26px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .07));
+  border: 2px dashed rgba(255, 255, 255, .18); }
+.drag-zone.active { border-color: rgba(34, 211, 238, .5); }
+.drag-hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-weight: 800; font-style: italic; font-size: 12px; letter-spacing: 1px; opacity: .55; }
+.drag-zone.active .drag-hint { opacity: 0; }
+.drag-rail { position: absolute; left: var(--x0, 50%); top: var(--y0, 50%); width: 0; height: 6px; opacity: 0; }
+.drag-zone.active .drag-rail { opacity: 1; width: calc(32vmin); height: 6px; margin-left: calc(-16vmin); margin-top: -3px; border-radius: 3px; background: rgba(255, 255, 255, .25); }
+.drag-knob { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle at 40% 35%, #8af0ff, #22d3ee 60%, #0e8aa0); box-shadow: 0 0 18px rgba(34, 211, 238, .8); transform: translate(-100px, -100px); }
 
 .speedo { position: relative; width: clamp(150px, 40vh, 230px); margin-bottom: 2px; text-align: center; pointer-events: none; }
 .gauge svg { width: 100%; display: block; }

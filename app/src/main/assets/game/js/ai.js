@@ -1,4 +1,5 @@
 import { clamp } from './geom.js';
+import { steerRate as turnRate } from './car.js';
 
 const DIFF = {
   easy: { speed: 0.84, lat: 26, look: 1.0, err: 0.9 },
@@ -6,8 +7,6 @@ const DIFF = {
   hard: { speed: 1.02, lat: 38, look: 1.0, err: 0.2 },
 };
 
-// The car's turn rate at a given speed (mirrors Car.update) — used to work out cornering speeds.
-const turnRate = v => 2.0 * clamp(v / 7, 0, 1) / (1 + v / 55);
 
 /** Simple racing-line follower with corner braking, overtaking and rubber-banding. */
 export class BotDriver {

@@ -120,7 +120,7 @@ let wrongWayT = 0, msgTimer = 0;
 let menuT = 0;
 let minimap = null;
 let resultsShown = false;
-const input = new Input(settings, $('controls'));
+const input = new Input(settings, $('controls'), ms => vibrate(ms));
 const sound = new Sound();
 sound.setEnabled(settings.sound);
 
@@ -357,6 +357,7 @@ function startRace() {
     applyControlMode();
     $('hud-total').textContent = cars.length;
     $('hud-best').textContent = 'BEST ' + fmt(bestLap);
+    input.reset();
     if (settings.control === 'tilt') input.calibrate();
     sound.startEngine();
     $('loading').classList.add('out');
@@ -638,6 +639,7 @@ function seg(el, options, get, set) {
   for (const [val, label] of options) {
     const b = document.createElement('button');
     b.textContent = label;
+    b.dataset.val = String(val);
     b.classList.toggle('on', get() === val);
     b.addEventListener('click', () => {
       sound.unlock(); sound.click();
@@ -674,7 +676,7 @@ function buildSetup() {
   seg($('opt-laps'), [[1, '1'], [2, '2'], [3, '3'], [5, '5']], () => settings.laps, v => (settings.laps = v));
   seg($('opt-bots'), [[1, '1'], [3, '3'], [5, '5'], [7, '7']], () => settings.bots, v => { settings.bots = v; setupGrid(); });
   seg($('opt-diff'), [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], () => settings.difficulty, v => (settings.difficulty = v));
-  seg($('opt-ctl'), [['buttons', 'Buttons'], ['tilt', 'Tilt (Gyro)']], () => settings.control, v => { settings.control = v; onControlChanged(); });
+  seg($('opt-ctl'), [['buttons', 'Buttons'], ['drag', 'Slide'], ['tilt', 'Tilt (Gyro)']], () => settings.control, v => { settings.control = v; onControlChanged(); });
   const sw = $('opt-color');
   sw.innerHTML = '';
   CAR_COLORS.forEach((col, i) => {
@@ -692,7 +694,7 @@ function buildSetup() {
 }
 
 function buildSettings() {
-  seg($('set-ctl'), [['buttons', 'Buttons'], ['tilt', 'Tilt (Gyro)']], () => settings.control, v => { settings.control = v; onControlChanged(); });
+  seg($('set-ctl'), [['buttons', 'Buttons'], ['drag', 'Slide'], ['tilt', 'Tilt (Gyro)']], () => settings.control, v => { settings.control = v; onControlChanged(); });
   const sens = $('set-sens');
   sens.value = settings.sensitivity;
   sens.oninput = () => { settings.sensitivity = parseFloat(sens.value); save(); };
@@ -710,21 +712,19 @@ function buildSettings() {
 function onControlChanged() {
   // keep both control pickers in sync
   for (const id of ['opt-ctl', 'set-ctl']) {
-    $(id).querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', (i === 1) === (settings.control === 'tilt')));
+    $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === settings.control));
   }
   if (settings.control === 'tilt') { input.requestTiltPermission(); input.calibrate(); }
   applyControlMode();
 }
 
 function applyControlMode() {
-  document.body.classList.toggle('mode-tilt', settings.control === 'tilt');
-  document.body.classList.toggle('mode-buttons', settings.control !== 'tilt');
+  for (const mode of ['buttons', 'drag', 'tilt']) document.body.classList.toggle('mode-' + mode, settings.control === mode);
+  input.reset();
 }
 
 function updateTiltTest() {
-  const a = (input.rawTilt() - input.tiltCenter) * 180 / Math.PI * (settings.invertTilt ? -1 : 1);
-  const maxDeg = lerp(42, 12, settings.sensitivity);
-  const v = clamp(a / maxDeg, -1, 1);
+  const v = input.tiltValue();
   $('tilt-dot').style.left = `${50 + v * 50}%`;
   $('tilt-hint').textContent = input.hasTilt()
     ? 'Hold the phone like a steering wheel and press Calibrate. Tilt right → dot moves right.'

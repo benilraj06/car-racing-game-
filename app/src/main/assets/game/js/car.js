@@ -144,6 +144,9 @@ export function buildCarModel(color, opts = {}) {
 
 export const CAR_COLORS = ['#e8173a', '#1f7bff', '#ffc21a', '#17c964', '#ff6a00', '#b43cff', '#f2f2f2', '#16d4d4', '#222428', '#ff4fa3'];
 
+/** Yaw rate (rad/s) at full lock for a given speed: agile when slow, stable but responsive when fast. */
+export const steerRate = v => 2.3 * clamp(v / 5, 0, 1) / (1 + v / 70);
+
 /** Arcade car physics, shared by the player and the bots. */
 export class Car {
   constructor(track, model, stats = {}) {
@@ -151,7 +154,7 @@ export class Car {
     this.model = model;
     this.maxSpeed = stats.maxSpeed ?? 74; // m/s
     this.accel = stats.accel ?? 19;
-    this.grip = stats.grip ?? 7.5;
+    this.grip = stats.grip ?? 11;
     this.x = 0; this.z = 0; this.y = 0;
     this.heading = 0;
     this.vx = 0; this.vz = 0;
@@ -203,7 +206,7 @@ export class Car {
     if (this.boosting) this.nitro = Math.max(0, this.nitro - dt * 0.28);
     else this.nitro = Math.min(1, this.nitro + dt * 0.035);
 
-    const surf = this.offroad ? 0.58 : 1;
+    const surf = this.offroad ? 0.66 : 1;
     const top = this.maxSpeed * surf * (this.boosting ? 1.28 : 1);
     const acc = this.accel * (this.boosting ? 1.7 : 1);
 
@@ -221,13 +224,16 @@ export class Car {
     if (Math.abs(vF) < 0.05 && !inp.throttle && !inp.brake) vF = 0;
 
     // steering (smoothed)
-    this.steer += (inp.steer - this.steer) * Math.min(1, dt * 10);
+    this.steer += (inp.steer - this.steer) * Math.min(1, dt * 16);
     const av = Math.abs(vF);
-    const turn = 2.0 * clamp(av / 7, 0, 1) / (1 + av / 55);
+    const turn = steerRate(av);
     this.heading -= this.steer * turn * Math.sign(vF || 1) * dt;
 
     // lateral grip -> slight drift feel
-    const grip = this.grip * (this.offroad ? 0.6 : 1) * (inp.brake > 0.5 && av > 20 ? 0.7 : 1);
+    // braking hard while turning loosens the rear for a controllable drift
+    const drifting = inp.brake > 0.5 && av > 22 && Math.abs(this.steer) > 0.4;
+    const grip = this.grip * (this.offroad ? 0.65 : 1) * (drifting ? 0.45 : 1);
+    if (drifting) this.heading -= this.steer * 0.35 * dt;
     vR *= Math.exp(-grip * dt);
     this.slip = Math.abs(vR);
 
@@ -251,9 +257,9 @@ export class Car {
       this.x -= nx * push; this.z -= nz * push;
       const vn = this.vx * nx + this.vz * nz;
       if (vn > 0) {
-        this.vx -= nx * vn * 1.4; this.vz -= nz * vn * 1.4;
+        this.vx -= nx * vn * 1.25; this.vz -= nz * vn * 1.25;
         const impact = vn;
-        const keep = clamp(1 - impact * 0.025, 0.55, 0.97);
+        const keep = clamp(1 - impact * 0.015, 0.7, 0.98);
         this.vx *= keep; this.vz *= keep;
         // nudge heading to slide along the wall
         const th = Math.atan2(tr.tx[p.idx], tr.tz[p.idx]);

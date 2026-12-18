@@ -15,11 +15,13 @@ maps, steering with the **gyroscope (tilt)** or with **on-screen buttons**.
   - 🏜️ **Desert Canyon**: long straights between red mesas and cacti
 - **Up to 7 AI bots** with Easy / Normal / Hard difficulty. They brake for corners,
   overtake and get a little rubber-banding to keep races close.
-- **Controls**
-  - *Tilt (Gyro)*: hold the phone like a steering wheel. It uses the gyroscope-fused gravity
-    sensor, with adjustable sensitivity, invert, calibration and optional auto-accelerate.
-  - *Buttons*: ◀ ▶ steering, GAS, BRAKE (and reverse) and NITRO. You can slide your
-    thumb between buttons.
+- **Controls** (pick in Race Setup or Settings)
+  - *Slide*: put your left thumb anywhere on the pad and slide it left/right for smooth analog steering.
+  - *Tilt (Gyro)*: hold the phone like a steering wheel. Uses the gyroscope-fused gravity sensor
+    at 100 Hz, with sensitivity, invert, calibration and a precision curve near center.
+  - *Buttons*: large ◀ ▶ buttons. Taps give small corrections, holding gives full lock.
+  - GAS, BRAKE (hold to reverse) and NITRO on the right. Optional **auto-accelerate** works in every mode.
+  - Brake while turning at speed to drift.
   - Keyboard when played in a desktop browser: arrows/WASD, Space = nitro, C = camera, Esc = pause.
 - Laps (1–5), race positions, lap timer, best-lap records, minimap, 3 camera views,
   synthesized engine/skid/crash sounds and vibration on impacts.
